@@ -1,50 +1,52 @@
 import os
 
+from classes.cart import Cart
 from classes.menu_option import MenuOption
 from classes.pos_input_mode import POSInputMode
-from classes.product import Product
 from components.action_selection import action_selection
 from components.empty import empty
 from components.products_table import products_table
+from components.receipt import receipt
 from components.tabs import tabs
 from utils.admin.get_products import get_products
-from utils.terminal import clear_screen, move_cursor
+from utils.terminal import clear_screen
 
 
-def pos_products(input_mode: POSInputMode | None = POSInputMode.SELECTING):
+def pos_products(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SELECTING):
+    from modules.pos.promotions import pos_promotions
+
     products = get_products()
 
     input_mode_options = [
-        MenuOption('Zakładkę', lambda: pos_products(POSInputMode.TABS)),
-        MenuOption('Produkt', lambda: pos_products(POSInputMode.PAGE_CONTENT))
+        MenuOption('Zakładkę', lambda: pos_products(cart, POSInputMode.TABS)),
+        MenuOption('Produkt', lambda: pos_products(cart, POSInputMode.PAGE_CONTENT))
     ]
 
     tab_options = [
-        MenuOption('Produkty', pos_products, selected=True),
-        MenuOption('Promocje', pos_products),
-        MenuOption('Kody rabatowe', pos_products),
-        MenuOption('<- Wróć', pos_products, hidden_from_tabs=True, is_return=True)
+        MenuOption('Produkty', lambda: pos_products(cart), selected=True),
+        MenuOption('Promocje', lambda: pos_promotions(cart)),
+        MenuOption('Kody rabatowe', lambda: pos_products(cart)),
+        MenuOption('<- Wróć', lambda: pos_products(cart), hidden_from_tabs=True, is_return=True)
     ]
-
-    selected_products: list[Product] = []
-
-    def toggle_selected_product(value: Product):
-        if value in selected_products:
-            selected_products.remove(value)
-        else:
-            selected_products.append(value)
 
     page_options: list[MenuOption] = []
 
     if products:
-        for i, product in enumerate(products):
-            page_options.append(MenuOption(product['name'], lambda i=i: toggle_selected_product(
-                    products[i]),
-                    should_rerender=True,
-                    hidden_from_list=True
-               ))
+        for product in products:
+            page_options.append(MenuOption(
+                product['name'],
+                lambda product=product: cart.toggle_product(product),
+                should_rerender=True,
+                hidden_from_list=True
+           ))
 
-    page_options.append(MenuOption('<- Wróć', pos_products, is_return=True, hidden_from_list=True))
+    page_options.append(MenuOption('<- Wróć', lambda: pos_products(cart), is_return=True, hidden_from_list=True))
+    page_options.append(MenuOption(
+        'Koniec',
+        lambda: receipt(cart.get_products()),
+        hidden_from_list=True,
+        custom_evoke='koniec'
+    ))
 
     error_message: str | None = None
 
@@ -54,15 +56,9 @@ def pos_products(input_mode: POSInputMode | None = POSInputMode.SELECTING):
 
         tabs(tab_options)
 
-        summary_price: float = 0
-
-        for product in selected_products:
-            summary_price += product['price']
-
-        parsed_price = f"{summary_price:.2f}"
-
         if products:
-            products_table(products, 3, selected=selected_products, summary=parsed_price if summary_price else None)
+            summary_price = cart.get_summary_price()
+            products_table(products, 3, selected=cart.get_products(), summary=f"{summary_price:.2f} zł" if summary_price else None)
         else:
             empty(3, "Nie ma jeszcze żadnego produktu. Skontaktuj się z właścicielem sklepu, aby dodał nowe")
 
@@ -75,7 +71,10 @@ def pos_products(input_mode: POSInputMode | None = POSInputMode.SELECTING):
         selected_option, error_message = action_selection(
             size_source,
             rows,
-            'Podaj numer produktu z tabeli lub wybierz opcję:',
+            [
+                'Podaj numer produktu z tabeli lub wybierz opcję:',
+                "Wpisz :q, aby wrócić albo koniec, aby zakończyć zakup"
+            ] if input_mode is POSInputMode.PAGE_CONTENT else 'Wybierz opcję:',
             error_message,
             visible_options_only=True,
             show_available_options=False

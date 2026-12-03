@@ -6,12 +6,13 @@ from components.action_selection import action_selection
 from modules.admin.admin import admin
 from modules.login import login
 from modules.pos.products import pos_products
+from utils.generate_pos_cart import generate_pos_cart
 from utils.terminal import write, clear_screen, move_cursor
 
 
 def select_module():
     options = [
-        MenuOption('POS', lambda: login(LoginMode.WORKER, pos_products)),
+        MenuOption('POS', lambda: login(LoginMode.WORKER, generate_pos_cart)),
         MenuOption('Panel Administracyjny', lambda: login(LoginMode.ADMIN, admin))
     ]
 

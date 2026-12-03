@@ -11,7 +11,8 @@ class MenuOption:
             hidden_from_tabs: bool = False,
             selected: bool = False,
             should_rerender: bool = False,
-            is_return: bool = False
+            is_return: bool = False,
+            custom_evoke: str | None = None
     ):
         self.name = name
         self.fun = fun
@@ -21,6 +22,7 @@ class MenuOption:
         self.selected = selected
         self.should_rerender = should_rerender
         self.is_return = is_return
+        self.custom_evoke = custom_evoke
 
     def execute(self):
         return self.fun()
