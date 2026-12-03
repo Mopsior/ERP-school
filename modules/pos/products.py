@@ -40,7 +40,13 @@ def pos_products(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SELE
                 hidden_from_list=True
            ))
 
-    page_options.append(MenuOption('<- Wróć', lambda: pos_products(cart), is_return=True, hidden_from_list=True))
+    page_options.append(MenuOption(
+        '<- Wróć',
+        lambda: pos_products(cart),
+        is_return=True,
+        hidden_from_list=True
+    ))
+
     page_options.append(MenuOption(
         'Koniec',
         lambda: receipt(cart.get_products()),
@@ -58,7 +64,14 @@ def pos_products(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SELE
 
         if products:
             summary_price = cart.get_summary_price()
-            products_table(products, 3, selected=cart.get_products(), summary=f"{summary_price:.2f} zł" if summary_price else None)
+            promotion = cart.get_promotion()
+            products_table(
+                products,
+                3,
+                selected=cart.get_products(),
+                summary=f"{summary_price:.2f} zł" if summary_price else None,
+                promotion=promotion['percentage'] if promotion else None
+            )
         else:
             empty(3, "Nie ma jeszcze żadnego produktu. Skontaktuj się z właścicielem sklepu, aby dodał nowe")
 
