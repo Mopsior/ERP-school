@@ -13,19 +13,13 @@ from utils.admin.get_promotions import get_promotions
 from utils.terminal import clear_screen
 
 
-def pos_promotions(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SELECTING):
+def pos_promotions(cart: Cart, input_mode: POSInputMode | None = POSInputMode.PAGE_CONTENT):
     promotions = get_promotions()
 
-    input_mode_options = [
-        MenuOption('Zakładkę', lambda: pos_promotions(cart, POSInputMode.TABS)),
-        MenuOption('Promocje', lambda: pos_promotions(cart, POSInputMode.PAGE_CONTENT))
-    ]
-
     tab_options = [
-        MenuOption('Produkty', lambda: pos_products(cart)),
-        MenuOption('Promocje', lambda: pos_promotions(cart), selected=True),
-        MenuOption('Kody rabatowe', lambda: pos_products(cart)),
-        MenuOption('<- Wróć', lambda: pos_promotions(cart), hidden_from_tabs=True, is_return=True)
+        MenuOption('Produkty', lambda: pos_products(cart, POSInputMode.PAGE_CONTENT)),
+        MenuOption('Promocje', lambda: pos_promotions(cart, POSInputMode.PAGE_CONTENT), selected=True),
+        MenuOption('Kody rabatowe', lambda: pos_products(cart))
     ]
 
     page_options: list[MenuOption] = []
@@ -39,7 +33,7 @@ def pos_promotions(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SE
                 hidden_from_list=True
             ))
 
-    page_options.append(MenuOption('<- Wróć', lambda: pos_promotions(cart), is_return=True, hidden_from_list=True))
+    page_options.append(MenuOption('<- Wróć', lambda: pos_promotions(cart, POSInputMode.TABS), is_return=True, hidden_from_list=True))
 
     error_message: str | None = None
 
@@ -56,7 +50,6 @@ def pos_promotions(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SE
             empty(3, "Nie ma jeszcze żadnej promocji. Skontaktuj się z właścicielem sklepu, aby dodał nowe")
 
         size_source = {
-            POSInputMode.SELECTING: input_mode_options,
             POSInputMode.TABS: tab_options,
             POSInputMode.PAGE_CONTENT: page_options
         }.get(input_mode)
