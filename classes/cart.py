@@ -19,6 +19,9 @@ class Cart:
         for product in self.__products:
             summary_price += product['price']
 
+        if self.__promotion:
+            summary_price = summary_price - (summary_price * (self.__promotion['percentage'] / 100))
+
         return summary_price
 
     def toggle_product(self, product: Product) -> None:
