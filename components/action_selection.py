@@ -8,7 +8,7 @@ from utils.terminal import from_bottom, move_cursor, write
 def action_selection(
     options: list[MenuOption],
     rows: int,
-    prompt: str,
+    prompt: str | list[str],
     error_message: str | None = None,
     selected_option: int | None = None,
     visible_options_only: bool = False,
@@ -20,8 +20,14 @@ def action_selection(
         else len(options)
     )
 
-    move_cursor(from_bottom(rows, option_count + 1))
-    write(prompt)
+    if isinstance(prompt, list):
+        for i, line in enumerate(prompt):
+            move_cursor(from_bottom(rows, option_count + 1 + len(prompt) - i))
+            write(line)
+    else:
+        move_cursor(from_bottom(rows, option_count + 1))
+        write(prompt)
+
     bottom_nav_list(options, rows)
 
     if error_message:
@@ -38,7 +44,7 @@ def action_selection(
             with_is_return
         )}) ')
     else:
-        write('Wprwoadź liczbę: ')
+        write('Wprowadź: ')
 
     user_input = None
     try:
@@ -46,6 +52,17 @@ def action_selection(
 
         if user_input == ":q":
             return next((option for option in options if option.is_return), None), None
+
+        matched_option = next(
+            (
+                option
+                for option in options
+                if option.custom_evoke is not None and option.custom_evoke == user_input
+            ),
+            None,
+        )
+        if matched_option is not None:
+            return matched_option, None
 
         user_input = int(user_input)
 

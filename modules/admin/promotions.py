@@ -2,6 +2,7 @@ import os
 
 from classes.input_mode import AdminInputMode
 from classes.menu_option import MenuOption
+from classes.promotion_table_variant import PromotionTableVariant
 from components.action_selection import action_selection
 from components.empty import empty
 from components.promotions_table import promotions_table
@@ -48,7 +49,7 @@ def promotions_list(input_mode: AdminInputMode | None = AdminInputMode.SELECTING
         tabs(tab_options)
 
         if promotions:
-            promotions_table(promotions, 3)
+            promotions_table(promotions, 3, variant=PromotionTableVariant.ADMIN)
         else:
             empty(3, "Nie ma jeszcze żadnej promocji. Stwórz pierwszą z opcji poniżej")
 

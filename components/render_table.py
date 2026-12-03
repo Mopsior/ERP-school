@@ -1,6 +1,6 @@
-
 from classes.table_column import Column
 from classes.table_column_variant import ColumnVariant
+from classes.table_row import Row
 from components.empty import empty
 from utils.chars import (
     top_left, horizontal_line, top_right, vertical_line,
@@ -9,7 +9,7 @@ from utils.chars import (
     checkmark, crossmark,
 )
 from utils.get_table_width import get_table_width
-from utils.terminal import move_cursor, write, clear_screen
+from utils.terminal import move_cursor, write
 
 
 def render_table(
@@ -19,17 +19,14 @@ def render_table(
     left_key: str,
     columns: list[Column],
     selected: list | None = None,
-    addon_row_header: str | None = None,
-    addon_row_value: str | None = None
+    addon_rows: list[Row] | None = None
 ):
     table_width = get_table_width()
     index_width = len(str(len(data)))
     left_starting_width = index_width + 4
 
-    has_addon_row = (
-        addon_row_header is not None
-        and addon_row_value is not None
-    )
+    addon_rows = addon_rows or []
+    has_addon_rows = bool(addon_rows)
 
     def format_value(value, column: Column) -> str:
         if column.variant == ColumnVariant.BOOL:
@@ -43,6 +40,18 @@ def render_table(
             )
 
             return formatted_value + (column.decorator or "")
+
+        return str(value)
+
+    def format_addon_row_value(addon_row: Row) -> str:
+        value = addon_row.value
+        if isinstance(value, (int, float)):
+            formatted_value = (
+                f"{value:.2f}"
+                if addon_row.numbers_with_precision
+                else str(value)
+            )
+            return formatted_value + (addon_row.decorator or "")
 
         return str(value)
 
@@ -63,8 +72,12 @@ def render_table(
             max_value_width + 3
         )
 
-        if has_addon_row and column is columns[-1]:
-            width = max(width, len(addon_row_value) + 3)
+        if has_addon_rows and column is columns[-1]:
+            max_addon_value_width = max(
+                (len(format_addon_row_value(row)) for row in addon_rows),
+                default=0
+            )
+            width = max(width, max_addon_value_width + 3)
 
         column_widths.append(width)
 
@@ -177,9 +190,12 @@ def render_table(
 
         current_row += 1
 
-    if has_addon_row:
+    if has_addon_rows:
         move_cursor(current_row)
         write(join_left + horizontal_line * (table_width - 2) + join_right)
+
+        move_cursor(current_row, left_starting_width)
+        write(join_bottom)
 
         if columns:
             move_cursor(current_row, column_positions[-1])
@@ -187,25 +203,36 @@ def render_table(
 
         current_row += 1
 
-        move_cursor(current_row)
-        write(f"{vertical_line} {addon_row_header} ")
+        for index, addon_row in enumerate(addon_rows):
+            if index > 0:
+                move_cursor(current_row)
+                write(join_left + horizontal_line * (table_width - 2) + join_right)
 
-        if columns:
-            content_width = column_widths[-1] - 3
-            aligned_value = addon_row_value.rjust(content_width)
+                if columns:
+                    move_cursor(current_row, column_positions[-1])
+                    write(intersection)
 
-            move_cursor(current_row, column_positions[-1])
-            write(f"{vertical_line} {aligned_value} ")
+                current_row += 1
 
-        move_cursor(current_row, table_width)
-        write(vertical_line)
+            move_cursor(current_row)
+            write(f"{vertical_line} {addon_row.header} ")
 
-        current_row += 1
+            if columns:
+                content_width = column_widths[-1] - 3
+                aligned_value = format_addon_row_value(addon_row).rjust(content_width)
+
+                move_cursor(current_row, column_positions[-1])
+                write(f"{vertical_line} {aligned_value} ")
+
+            move_cursor(current_row, table_width)
+            write(vertical_line)
+
+            current_row += 1
 
     move_cursor(current_row)
     write(bottom_left + horizontal_line * (table_width - 2) + bottom_right)
 
-    if not has_addon_row:
+    if not has_addon_rows:
         move_cursor(current_row, left_starting_width)
         write(join_bottom)
 
