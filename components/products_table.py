@@ -9,6 +9,7 @@ def products_table(
         starting_row: int,
         selected: list[Product] | None = None,
         promotion: float | None = None,
+        coupon: float | None = None,
         summary: str | None = None
 ):
     columns: list[Column] = [
@@ -25,6 +26,11 @@ def products_table(
     if promotion:
         addon_rows.append(
             Row("PROMOCJE", promotion, decorator=" %", numbers_with_precision=False)
+        )
+
+    if coupon is not None:
+        addon_rows.append(
+            Row("KUPON", coupon, decorator=" %", numbers_with_precision=False)
         )
 
     if summary:

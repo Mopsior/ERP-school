@@ -12,6 +12,14 @@ from utils.get_table_width import get_table_width
 from utils.terminal import move_cursor, write
 
 
+def format_number(value: int | float, numbers_with_precision: bool) -> str:
+    if numbers_with_precision:
+        return f"{value:.2f}"
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def render_table(
     data: list,
     starting_row: int,
@@ -33,12 +41,7 @@ def render_table(
             return checkmark if value else crossmark
 
         if column.variant == ColumnVariant.NUMBER and isinstance(value, (int, float)):
-            formatted_value = (
-                f"{value:.2f}"
-                if column.numbers_with_precision
-                else str(value)
-            )
-
+            formatted_value = format_number(value, column.numbers_with_precision)
             return formatted_value + (column.decorator or "")
 
         return str(value)
@@ -46,11 +49,7 @@ def render_table(
     def format_addon_row_value(addon_row: Row) -> str:
         value = addon_row.value
         if isinstance(value, (int, float)):
-            formatted_value = (
-                f"{value:.2f}"
-                if addon_row.numbers_with_precision
-                else str(value)
-            )
+            formatted_value = format_number(value, addon_row.numbers_with_precision)
             return formatted_value + (addon_row.decorator or "")
 
         return str(value)

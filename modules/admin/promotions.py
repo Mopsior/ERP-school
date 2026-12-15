@@ -16,6 +16,7 @@ def promotions_list(input_mode: AdminInputMode | None = AdminInputMode.SELECTING
     from modules.admin.products import products_list
     from modules.admin.promotion_details import promotion_details
     from modules.admin.create_promotion import create_promotion
+    from modules.admin.coupons import coupons_list
 
     promotions = get_promotions()
 
@@ -28,6 +29,7 @@ def promotions_list(input_mode: AdminInputMode | None = AdminInputMode.SELECTING
         MenuOption('Użytkownicy', admin),
         MenuOption('Produkty', products_list),
         MenuOption('Promocje', promotions_list, selected=True),
+        MenuOption('Kupony rabatowe', coupons_list),
         MenuOption('<- Wróć', promotions_list, hidden_from_tabs=True, is_return=True)
     ]
 
