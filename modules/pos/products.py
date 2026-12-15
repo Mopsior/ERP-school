@@ -6,7 +6,7 @@ from classes.pos_input_mode import POSInputMode
 from components.action_selection import action_selection
 from components.empty import empty
 from components.products_table import products_table
-from components.receipt import receipt
+from modules.pos.receipt import receipt
 from components.tabs import tabs
 from utils.admin.get_products import get_products
 from utils.terminal import clear_screen
@@ -49,7 +49,7 @@ def pos_products(cart: Cart, input_mode: POSInputMode | None = POSInputMode.SELE
 
     page_options.append(MenuOption(
         'Koniec',
-        lambda: receipt(cart.get_products()),
+        lambda: receipt(cart.get_products(), cart.get_promotion()),
         hidden_from_list=True,
         custom_evoke='koniec'
     ))
