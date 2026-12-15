@@ -14,12 +14,14 @@ from utils.terminal import clear_screen
 
 
 def pos_promotions(cart: Cart, input_mode: POSInputMode | None = POSInputMode.PAGE_CONTENT):
+    from modules.pos.coupons import pos_coupons
+
     promotions = get_promotions()
 
     tab_options = [
         MenuOption('Produkty', lambda: pos_products(cart, POSInputMode.PAGE_CONTENT)),
         MenuOption('Promocje', lambda: pos_promotions(cart, POSInputMode.PAGE_CONTENT), selected=True),
-        MenuOption('Kody rabatowe', lambda: pos_products(cart))
+        MenuOption('Kody rabatowe', lambda: pos_coupons(cart))
     ]
 
     page_options: list[MenuOption] = []

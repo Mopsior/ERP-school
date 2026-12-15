@@ -15,6 +15,7 @@ from utils.terminal import clear_screen
 def products_list(input_mode: AdminInputMode | None = AdminInputMode.SELECTING):
     from modules.admin.admin import admin
     from modules.admin.promotions import promotions_list
+    from modules.admin.coupons import coupons_list
 
     products = get_products()
 
@@ -27,6 +28,7 @@ def products_list(input_mode: AdminInputMode | None = AdminInputMode.SELECTING):
         MenuOption('Użytkownicy', admin),
         MenuOption('Produkty', products_list, selected=True),
         MenuOption('Promocje', promotions_list),
+        MenuOption('Kupony rabatowe', coupons_list),
         MenuOption('<- Wróć', products_list, hidden_from_tabs=True, is_return=True)
     ]
 
